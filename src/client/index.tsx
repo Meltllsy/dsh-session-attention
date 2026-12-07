@@ -8,6 +8,7 @@
 
 import { registerOverlay, registerPanel } from './panel-seat.tsx'
 import { resolveSessionRow, setSessionOpener, setSessionTitleResolver, type SessionTarget } from './session-nav.ts'
+import { attachLocale } from './i18n.ts'
 import { injectStyles } from './styles.ts'
 
 /** 依赖的外壳服务：会话列表（取标题）、ui-workspace（跳会话）、官方座位、布局。 */
@@ -29,8 +30,9 @@ export interface AttentionClientContext {
 
 export function apply(ctx: AttentionClientContext): () => void {
   injectStyles()
-
   const disposers: Array<() => void> = []
+  const locale = (ctx as { get?: (name: string) => unknown }).get?.('locale')
+  disposers.push(attachLocale(locale as never))
 
   // 会话标题：DSH 0.2 起 host 侧拿不到标题，真正的来源是客户端会话列表（侧边栏同源）。
   disposers.push(setSessionTitleResolver((sessionId: string): string | undefined => {

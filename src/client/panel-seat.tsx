@@ -11,6 +11,7 @@
  * @module dsh-session-attention/client
  */
 
+import { t } from './i18n.ts'
 import type { ReactElement } from 'react'
 import { AttentionLayer } from './AttentionLayer.tsx'
 import { AttentionPanel } from './AttentionPanel.tsx'
@@ -64,7 +65,7 @@ export function registerPanel(ctx: SeatContext): () => void {
     name: 'sidebar.panellist',
     id: PANEL_ID,
     order: PANEL_ORDER,
-    label: () => '提醒',
+    label: () => t('提醒'),
   }, PanelIcon)))
   const Page = (): ReactElement => (
     <div className="todo-panel-page" data-dsh-plugin="session-attention-layer">

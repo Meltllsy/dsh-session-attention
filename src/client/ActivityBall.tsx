@@ -8,6 +8,7 @@
  * @module dsh-session-attention/client/ActivityBall
  */
 
+import { t, useT } from './i18n.ts'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react'
 import { attentionStore } from './attention-store.ts'
 import { canOpenSession, openSession, sessionTitleOf } from './session-nav.ts'
@@ -47,7 +48,7 @@ function sessionLabel(session: SessionActivity): string {
   if (raw !== undefined && raw !== '') {
     return raw.length > 18 ? `${raw.slice(0, 18)}…` : raw
   }
-  return `会话 ${session.sessionId.slice(0, 8)}`
+  return `${t('会话')} ${session.sessionId.slice(0, 8)}`
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -80,6 +81,7 @@ function savePos(pos: BallPos): void {
 }
 
 export function ActivityBall(): ReactElement | null {
+  useT() // 订阅主界面语言切换
   const { activity, data } = useSyncExternalStore(attentionStore.subscribe, attentionStore.getSnapshot)
   const [expanded, setExpanded] = useState(false)
   const [pos, setPos] = useState<BallPos>(loadPos)
@@ -202,7 +204,7 @@ export function ActivityBall(): ReactElement | null {
   const renderSession = (session: SessionActivity): ReactElement => {
     const sessionMeta = PHASE_META[session.phase]
     const navigable = canOpenSession()
-    const task = session.phase === 'tool' && session.tool !== undefined ? session.tool : sessionMeta.label
+    const task = session.phase === 'tool' && session.tool !== undefined ? session.tool : t(sessionMeta.label)
     return (
       <div
         className="todo-ball-row"
@@ -210,7 +212,7 @@ export function ActivityBall(): ReactElement | null {
         data-navigable={navigable ? 'true' : undefined}
         role={navigable ? 'button' : undefined}
         tabIndex={navigable ? 0 : undefined}
-        title={navigable ? `${sessionLabel(session)} · ${task}\n点击进入这个会话` : `${sessionLabel(session)} · ${task}`}
+        title={navigable ? `${sessionLabel(session)} · ${task}\n${t('点击进入这个会话')}` : `${sessionLabel(session)} · ${task}`}
         onClick={navigable ? () => goToSession(session) : undefined}
         onKeyDown={navigable
           ? (event) => {
@@ -230,8 +232,8 @@ export function ActivityBall(): ReactElement | null {
   }
 
   const tooltip = count > 0
-    ? `DSH：${activity.map((s) => `${PHASE_META[s.phase].label}·${sessionLabel(s)}`).join('；')}`
-    : 'DSH：空闲'
+    ? `DSH：${activity.map((s) => `${t(PHASE_META[s.phase].label)}·${sessionLabel(s)}`).join('；')}`
+    : t('DSH：空闲')
 
   // 所有 hook 之上不做条件返回：关闭悬浮球在这里才短路。
   if (!ball.enabled) return null
@@ -267,10 +269,10 @@ export function ActivityBall(): ReactElement | null {
       {expanded ? (
         <div className="todo-ball-panel" ref={panelRef} style={panelStyle}>
           <div className="todo-ball-panel-head">
-            <h3 className="todo-ball-panel-title">DSH 活跃{count > 0 ? ` (${count})` : ''}</h3>
-            <button type="button" className="todo-btn" aria-label="关闭" onClick={() => setExpanded(false)}>✕</button>
+            <h3 className="todo-ball-panel-title">{t('DSH 活跃')}{count > 0 ? ` (${count})` : ''}</h3>
+            <button type="button" className="todo-btn" aria-label={t('关闭')} onClick={() => setExpanded(false)}>✕</button>
           </div>
-          {count === 0 ? <div className="todo-ball-empty">暂无进行中的对话</div> : activity.map(renderSession)}
+          {count === 0 ? <div className="todo-ball-empty">{t('暂无进行中的对话')}</div> : activity.map(renderSession)}
         </div>
       ) : null}
     </>
