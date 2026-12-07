@@ -1,8 +1,8 @@
 {
   "name": "dsh-session-attention",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
-  "description": "DSH 会话提醒插件：agent 完成一轮 / 提问 / 需要审批时提醒（系统通知 + 提示音），外加显示活跃会话的活动悬浮球，点会话行可直接跳转。",
+  "description": "DSH 会话提醒：agent 完成一轮 / 提问 / 需要审批时通知（系统通知 + 自定义音效），外加活跃会话悬浮球。Session attention notifications for DeepSeek Harness (DSH).",
   "main": "./lib/index.js",
   "types": "./lib/types/index.d.ts",
   "exports": {
@@ -20,6 +20,8 @@
     "lib",
     "cordis.patch.yml",
     "README.md",
+    "README.en.md",
+    "docs",
     "LICENSE"
   ],
   "license": "Apache-2.0",
@@ -55,13 +57,22 @@
   },
   "keywords": [
     "dsh",
+    "dsh-plugin",
+    "deepseek",
     "deepseek-harness",
     "plugin",
     "notification",
+    "notifications",
     "attention",
     "session",
+    "agent",
+    "ai-agent",
+    "desktop-notification",
     "提醒",
-    "通知"
+    "通知",
+    "会话提醒",
+    "审批提醒",
+    "悬浮球"
   ],
   "author": "Meltllsy",
   "repository": {
