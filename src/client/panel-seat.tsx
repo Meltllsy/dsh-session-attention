@@ -14,13 +14,16 @@
 import type { ReactElement } from 'react'
 import { AttentionLayer } from './AttentionLayer.tsx'
 import { AttentionPanel } from './AttentionPanel.tsx'
-import { attentionStore } from './attention-store.ts'
 
 /** 面板 id：侧边栏行与主视图页面共用它，也是 layout.selectPanel 的取值。 */
 export const PANEL_ID = 'session-attention'
 
-/** 行序（外壳：插件页 0、定时页 10、任务看板 20）。 */
-const PANEL_ORDER = 30
+/**
+ * 行序：待办 30 / 提醒 31。
+ * 两个插件是一套组合，外壳按 order 排序；以前两边都写 30，谁在上谁在下
+ * 取决于注册先后（换个加载顺序就翻转），所以这里显式错开。
+ */
+const PANEL_ORDER = 31
 
 /** 座位接口（外部插件只能按约定结构调用，故这里用最小结构类型）。 */
 interface SlotService {
@@ -64,7 +67,7 @@ export function registerPanel(ctx: SeatContext): () => void {
     label: () => '提醒',
   }, PanelIcon)))
   const Page = (): ReactElement => (
-    <div className="todo-panel-page" data-dsh-att-view="" data-dsh-plugin="session-attention-layer">
+    <div className="todo-panel-page" data-dsh-plugin="session-attention-layer">
       <AttentionPanel onClose={() => closePanel(ctx)} />
     </div>
   )
@@ -73,34 +76,26 @@ export function registerPanel(ctx: SeatContext): () => void {
 }
 
 /**
- * 把本插件的面板开关与外壳「当前选中的面板」双向对齐：
- * 外壳那边切换 → 同步进 store（✕ / Esc 才有意义）；
- * store 这边关闭（点 ✕）→ 让外壳切回对话。两边都做等值判断，不会互相触发成环。
- */
-/**
- * 单向绑定：面板里的 ✕ 关掉自己时，让外壳把主视图切回对话。
- * 刻意不做「外壳 → store」的反向同步：两个真相源互相写会形成死循环，
- * 表现就是高亮卡住、✕ 关不掉。选中态完全由外壳拥有。
- */
-/**
  * 显式关闭：只在用户点面板里的 ✕ 时调用 —— 让外壳把主视图切回对话。
  * 刻意不做任何自动/订阅式的切换：之前那版订阅在挂载时就触发了一次，
  * 表现就是「插件一加载，界面自己跳回会话」，把你正在看的页面顶掉。
+ * 选中态完全由外壳拥有，本插件只写不读。
  */
 export function closePanel(ctx: SeatContext): void {
   try { ctx.layout?.selectPanel?.(null) } catch (error) { console.warn('[dsh-session-attention] 切回对话失败:', error) }
 }
 
 /**
- * 悬浮层（待办条 / 活动悬浮球 / 提醒 toast）注册进外壳的 shell.overlay 座位：
+ * 悬浮层（提醒 toast + 会话活动悬浮球）注册进外壳的 shell.overlay 座位：
  * 这是「整帧浮动层，位于所有列之上」。以前是自己 append 到 document.body ——
  * 于是外壳停用插件时只回收了它的座位内容，我们的节点留在页面上（悬浮窗不消失）。
+ * 顺序 61：待在办条（60）之后注册，浮层之间不会互相盖住。
  */
 export function registerOverlay(ctx: SeatContext): () => void {
   const slots = ctx.slots
   return slots.inject('shell.overlay', () => slots.register({
     name: 'shell.overlay',
     id: 'session-attention-layer',
-    order: 60,
+    order: 61,
   }, AttentionLayer as never))
 }

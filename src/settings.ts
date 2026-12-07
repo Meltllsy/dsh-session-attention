@@ -83,7 +83,7 @@ export function loadSettings(): AttentionModuleSettings {
   }
 }
 
-/** 原子写设置；失败静默（内存态继续可用）。 */
+/** 原子写设置；失败不阻断内存态，但必须留痕（静默失败等于设置悄悄丢）。 */
 export function saveSettings(settings: AttentionModuleSettings): void {
   try {
     mkdirSync(attentionDir(), { recursive: true })
@@ -91,7 +91,7 @@ export function saveSettings(settings: AttentionModuleSettings): void {
     const tmp = `${file}.tmp`
     writeFileSync(tmp, JSON.stringify(settings, null, 2), 'utf8')
     renameSync(tmp, file)
-  } catch {
-    // 持久化失败静默。
+  } catch (error) {
+    console.error('[dsh-session-attention] 设置写入失败，本次改动只在内存中:', error)
   }
 }

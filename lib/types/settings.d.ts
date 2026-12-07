@@ -20,5 +20,5 @@ export declare function legacyTodoReminderDir(): string;
 export declare function normalizeSettings(raw: unknown): AttentionModuleSettings;
 /** 读取设置：自己的文件 → 旧数据迁移一次 → 默认值。 */
 export declare function loadSettings(): AttentionModuleSettings;
-/** 原子写设置；失败静默（内存态继续可用）。 */
+/** 原子写设置；失败不阻断内存态，但必须留痕（静默失败等于设置悄悄丢）。 */
 export declare function saveSettings(settings: AttentionModuleSettings): void;
