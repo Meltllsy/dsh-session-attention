@@ -161,7 +161,7 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
         <span className="todo-settings-label">{t('最近提醒')}</span>
         <span className="todo-settings-hint">{latest === null
           ? t('还没有提醒过')
-          : `${formatTime(latest.at)} ${latest.title}${latest.sessionTitle !== undefined ? ' · ' + latest.sessionTitle : ''}`}</span>
+          : `${formatTime(latest.at)} ${t(latest.title)}${latest.sessionTitle !== undefined ? ' · ' + latest.sessionTitle : ''}`}</span>
       </div>
       <div className="todo-settings">
         <span className="todo-settings-label">{t('活跃会话')}</span>

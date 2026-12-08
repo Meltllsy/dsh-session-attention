@@ -12,6 +12,7 @@ import { ActivityBall } from './ActivityBall.tsx'
 import { attentionStore } from './attention-store.ts'
 import { openSession } from './session-nav.ts'
 import { armSoundUnlock, playSound } from './sound.ts'
+import { t } from './i18n.ts'
 import { DEFAULT_SETTINGS, type AttentionEvent, type AttentionState, type SessionActivity } from '../types.ts'
 
 /**
@@ -24,10 +25,10 @@ function fireAttention(event: AttentionEvent): void {
   const played = attention.sound ? playSound(attention.tone, attention.volume, 1) : false
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   const body = event.sessionTitle !== undefined && event.sessionTitle !== ''
-    ? `${event.sessionTitle} —— ${event.body}`
-    : event.body
+    ? `${event.sessionTitle} —— ${t(event.body)}`
+    : t(event.body)
   try {
-    const notification = new Notification(event.title, {
+    const notification = new Notification(t(event.title), {
       body,
       tag: `dsh-attention-${event.kind}-${event.at}`,
       silent: played ? true : !attention.sound,
