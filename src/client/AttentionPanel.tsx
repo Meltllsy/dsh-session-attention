@@ -111,7 +111,7 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
           title={t("用哪种音色")}
         >
           {REMINDER_STYLES.map((style) => (
-            <option key={style} value={style}>{STYLE_META[style].icon} {STYLE_META[style].label}</option>
+            <option key={style} value={style}>{STYLE_META[style].icon} {t(STYLE_META[style].label)}</option>
           ))}
         </select>
         <button
@@ -130,7 +130,7 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
         >
           📂 {t('打开文件夹')}
         </button>
-        <span className="todo-settings-hint">{tp('音源 {sourceLabel}', { sourceLabel })}</span>
+        <span className="todo-settings-hint">{tp('音源 {sourceLabel}', { sourceLabel: t(sourceLabel) })}</span>
         <span className="todo-settings-hint">{t('自定义音效：$DSH_HOME/session-attention/session.mp3（旧位置 todo-reminder/session.mp3 仍有效）')}</span>
       </div>
 
