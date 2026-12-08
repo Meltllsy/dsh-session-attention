@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-attention",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "description": "DSH 会话提醒：agent 完成一轮 / 提问 / 需要审批时通知（系统通知 + 自定义音效），外加活跃会话悬浮球。Session attention notifications for DeepSeek Harness (DSH).",
   "main": "./lib/index.js",

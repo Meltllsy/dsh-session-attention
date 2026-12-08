@@ -55,7 +55,7 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
               <button
           type="button"
           className="todo-btn"
-          title="关闭面板（Esc 也可以）"
+          title={t("关闭面板（Esc 也可以）")}
           aria-label={t('关闭')}
           onClick={() => { attentionStore.setPanel(false); onClose?.() }}
         >
@@ -67,15 +67,15 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
 
       <div className="todo-settings-group">{t('💬 什么时候提醒你（只在切出 DSH 时弹）')}</div>
       <div className="todo-settings">
-        <label className="todo-check" title="agent 完成一轮回复时提醒">
+        <label className="todo-check" title={t("agent 完成一轮回复时提醒")}>
           <input type="checkbox" checked={attention.onTurnEnd} onChange={(e) => void attentionStore.setAttention({ onTurnEnd: e.target.checked })} />
           {t('完成一轮')}
         </label>
-        <label className="todo-check" title="agent 用 ask_user_question 提问时提醒">
+        <label className="todo-check" title={t("agent 用 ask_user_question 提问时提醒")}>
           <input type="checkbox" checked={attention.onQuestion} onChange={(e) => void attentionStore.setAttention({ onQuestion: e.target.checked })} />
           {t('提问')}
         </label>
-        <label className="todo-check" title="有审批请求（approve/deny）时提醒">
+        <label className="todo-check" title={t("有审批请求（approve/deny）时提醒")}>
           <input type="checkbox" checked={attention.onApproval} onChange={(e) => void attentionStore.setAttention({ onApproval: e.target.checked })} />
           {t('审批')}
         </label>
@@ -84,7 +84,7 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
       <div className="todo-settings-group">{t('🔊 提醒音')}</div>
       <div className="todo-settings">
         <span className="todo-settings-label">{t('响铃')}</span>
-        <label className="todo-check" title="关掉后只有系统通知，没有页面内音效">
+        <label className="todo-check" title={t("关掉后只有系统通知，没有页面内音效")}>
           <input type="checkbox" checked={attention.sound} onChange={(e) => void attentionStore.setAttention({ sound: e.target.checked })} />
           {t('出声')}
         </label>
@@ -100,7 +100,7 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
           onPointerUp={commitVolume}
           onKeyUp={commitVolume}
           onBlur={commitVolume}
-          title="会话提醒音量"
+          title={t("会话提醒音量")}
         />
         <span className="todo-settings-hint">{shownVolume}%</span>
         <span className="todo-settings-hint">{t('音色')}</span>
@@ -108,7 +108,7 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
           className="todo-select"
           value={attention.tone}
           onChange={(e) => void attentionStore.setAttention({ tone: e.target.value as ReminderStyle })}
-          title="用哪种音色"
+          title={t("用哪种音色")}
         >
           {REMINDER_STYLES.map((style) => (
             <option key={style} value={style}>{STYLE_META[style].icon} {STYLE_META[style].label}</option>
@@ -118,28 +118,26 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
           type="button"
           className="todo-btn"
           onClick={() => { previewSound(attention.tone, shownVolume / 100, 1); window.setTimeout(refreshSource, 400) }}
-          title="试听提醒音"
+          title={t("试听提醒音")}
         >
           🔈 {t('试听')}
         </button>
         <button
           type="button"
           className="todo-btn"
-          title="在文件管理器里打开音效文件所在目录"
+          title={t("在文件管理器里打开音效文件所在目录")}
           onClick={() => void attentionStore.openSoundDir()}
         >
           📂 {t('打开文件夹')}
         </button>
         <span className="todo-settings-hint">{tp('音源 {sourceLabel}', { sourceLabel })}</span>
-        <span className="todo-settings-hint">自定义音效：$DSH_HOME/session-attention/session.mp3（旧位置 todo-reminder/session.mp3 仍有效）</span>
+        <span className="todo-settings-hint">{t('自定义音效：$DSH_HOME/session-attention/session.mp3（旧位置 todo-reminder/session.mp3 仍有效）')}</span>
       </div>
 
       <div className="todo-settings-group">{t('🖥 系统通知')}</div>
       <div className="todo-settings">
         <span className="todo-settings-label">{t('权限')}</span>
-        <span className="todo-settings-hint">
-          {permission === 'granted' ? t('已授权') : permission === 'denied' ? t('已被拒绝（需在浏览器/系统设置里放开）') : permission === 'unsupported' ? t('当前环境不支持') : t('未授权')}
-        </span>
+        <span className="todo-settings-hint">{permission === 'granted' ? t('已授权') : permission === 'denied' ? t('已被拒绝（需在浏览器/系统设置里放开）') : permission === 'unsupported' ? t('当前环境不支持') : t('未授权')}</span>
         {permission === 'default' ? (
           <button type="button" className="todo-btn" onClick={requestPermission}>{t('开启系统通知')}</button>
         ) : null}
@@ -148,11 +146,11 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
       <div className="todo-settings-group">{t('🫧 活动悬浮球')}</div>
       <div className="todo-settings">
         <span className="todo-settings-label">{t('悬浮球')}</span>
-        <label className="todo-check" title="显示 DSH 活跃会话的悬浮球；关闭后页面上不再出现">
+        <label className="todo-check" title={t("显示 DSH 活跃会话的悬浮球；关闭后页面上不再出现")}>
           <input type="checkbox" checked={ball.enabled} onChange={(e) => void attentionStore.setBall({ enabled: e.target.checked })} />
           {t('显示')}
         </label>
-        <label className="todo-check" title="拖动松手后自动吸附到最近的左右边缘">
+        <label className="todo-check" title={t("拖动松手后自动吸附到最近的左右边缘")}>
           <input type="checkbox" checked={ball.snapToEdge} onChange={(e) => void attentionStore.setBall({ snapToEdge: e.target.checked })} />
           {t('边缘吸附')}
         </label>
@@ -161,17 +159,15 @@ export function AttentionPanel(props: { onClose?: () => void }): ReactElement {
       <div className="todo-settings-group">{t('📋 最近')}</div>
       <div className="todo-settings">
         <span className="todo-settings-label">{t('最近提醒')}</span>
-        <span className="todo-settings-hint">
-          {latest === null ? t('还没有提醒过') : `${formatTime(latest.at)} ${latest.title}${latest.sessionTitle !== undefined ? ' · ' + latest.sessionTitle : ''}`}
-        </span>
+        <span className="todo-settings-hint">{latest === null
+          ? t('还没有提醒过')
+          : `${formatTime(latest.at)} ${latest.title}${latest.sessionTitle !== undefined ? ' · ' + latest.sessionTitle : ''}`}</span>
       </div>
       <div className="todo-settings">
         <span className="todo-settings-label">{t('活跃会话')}</span>
-        <span className="todo-settings-hint">
-          {activity.length === 0
-            ? t('空闲')
-            : activity.map((item) => `${item.sessionTitle ?? item.sessionId.slice(0, 8)}：${t(PHASE_LABEL[item.phase] ?? item.phase)}${item.tool !== undefined ? '（' + item.tool + '）' : ''}`).join(' ｜ ')}
-        </span>
+        <span className="todo-settings-hint">{activity.length === 0
+          ? t('空闲')
+          : activity.map((item) => `${item.sessionTitle ?? item.sessionId.slice(0, 8)}：${t(PHASE_LABEL[item.phase] ?? item.phase)}${item.tool !== undefined ? '（' + item.tool + '）' : ''}`).join(' ｜ ')}</span>
       </div>
     </div>
   )

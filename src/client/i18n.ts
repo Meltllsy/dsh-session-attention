@@ -19,6 +19,7 @@ export const EN: Record<string, string> = {
   '执行工具': 'Running tool',
   '等待你': 'Waiting for you',
   '空闲': 'Idle',
+  '提醒': 'Reminders',
   '会话': 'Session',
   '点击进入这个会话': 'Click to open this session',
   'DSH 活跃': 'DSH active',
@@ -58,10 +59,39 @@ export const EN: Record<string, string> = {
   '最近提醒': 'Latest alert',
   '还没有提醒过': 'No alerts yet',
   '活跃会话': 'Active sessions',
+  // 设置项提示（title 属性）
+  '关闭面板（Esc 也可以）': 'Close panel (Esc)',
+  'agent 完成一轮回复时提醒': 'Alert when an agent finishes a turn',
+  'agent 用 ask_user_question 提问时提醒': 'Alert when an agent asks you a question',
+  '有审批请求（approve/deny）时提醒': 'Alert on approval requests (approve/deny)',
+  '关掉后只有系统通知，没有页面内音效': 'Off: system notification only, no in-page sound',
+  '会话提醒音量': 'Session alert volume',
+  '用哪种音色': 'Which timbre',
+  '试听提醒音': 'Preview the alert sound',
+  '在文件管理器里打开音效文件所在目录': 'Reveal the sound folder in your file manager',
+  '自定义音效：$DSH_HOME/session-attention/session.mp3（旧位置 todo-reminder/session.mp3 仍有效）':
+    'Custom sound: $DSH_HOME/session-attention/session.mp3 (the old todo-reminder/session.mp3 still works)',
+  '显示 DSH 活跃会话的悬浮球；关闭后页面上不再出现': 'Show the floating ball for active DSH sessions',
+  '拖动松手后自动吸附到最近的左右边缘': 'Snap to the nearest side after dragging',
+  // 音效来源
+  '未解锁（在页面里点一下即可）': 'Locked (click anywhere in the page)',
+  '自定义音效文件': 'Custom sound file',
+  '内置合成音': 'Built-in tone',
 }
 
 /** 需要登记英文的语言 id。 */
+/**
+ * 中文词典：key 即原文（自映射）。必须显式登记 —— 外壳查找顺序是
+ * 「当前语言 → fallback 链 → 默认语言 → key」，默认语言排在 key 之前；
+ * 只登记英文时，中文主界面也会先命中默认语言（en-US）而整体变英文。
+ */
+const ZH: Record<string, string> = Object.fromEntries(Object.keys(EN).map((key) => [key, key]))
+
+/** 需要登记英文的语言 id（主界面语言可能是 en / en-US / en-GB）。 */
 const EN_LOCALES = ['en', 'en-US', 'en-GB']
+
+/** 需要登记中文的语言 id。 */
+const ZH_LOCALES = ['zh', 'zh-CN', 'zh-TW', 'zh-HK', 'zh-Hant']
 
 type Translate = (key: string) => string
 
@@ -94,6 +124,9 @@ export function attachLocale(face: LocaleFace | undefined): () => void {
       // 同一 (ns, locale) 只能登记一次：热重载时第二次会抛，但词典已在，吞掉继续 bind。
       for (const locale of EN_LOCALES) {
         try { face.register.call(face, NS, locale, EN) } catch { }
+      }
+      for (const locale of ZH_LOCALES) {
+        try { face.register.call(face, NS, locale, ZH) } catch { }
       }
       const fn = face.bind.call(face, NS)
       bound = (key: string): string => {

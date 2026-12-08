@@ -10,6 +10,7 @@
  * @module dsh-session-attention/client/sound
  */
 
+import { t } from './i18n.ts'
 import type { ReminderStyle } from '../types.ts'
 
 /** 每种音色的合成序列：[频率 Hz, 相对起始秒, 时长秒]。 */
@@ -167,6 +168,6 @@ export function isSoundReady(): boolean {
 
 /** 当前音源说明，用于设置面板提示。 */
 export function soundSourceLabel(): string {
-  if (!unlocked) return '未解锁（在页面里点一下即可）'
-  return customBuffer !== null ? '自定义音效文件' : '内置合成音'
+  if (!unlocked) return t('未解锁（在页面里点一下即可）')
+  return t(customBuffer !== null ? '自定义音效文件' : '内置合成音')
 }
