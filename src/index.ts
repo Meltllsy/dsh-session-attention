@@ -8,7 +8,8 @@
 import { ActivitySource } from './activity.js'
 import { AttentionSource } from './attention.js'
 import { AttentionService } from './service.js'
-import { makeAttentionRoutes } from './routes.js'
+import { buildAttentionRoutes } from './routes.js'
+import { makeGate, type ConnectionFace } from './guard.js'
 
 /** host 上下文最小接口（webServer / on / effect / systemPrompt 由 cordis 注入）。 */
 export interface AttentionHostContext {
@@ -17,6 +18,8 @@ export interface AttentionHostContext {
   }
   effect(fn: () => (() => void) | void, label?: string): () => void
   on(event: string, listener: (...args: unknown[]) => void): () => void
+  /** 可选服务取用（connection 等）；老宿主没有该方法时整段降级。 */
+  get?: <T>(name: string) => T | undefined
   systemPrompt?: {
     section(opts: { name: string; order: number; text: string }): () => void
   }
@@ -47,7 +50,8 @@ export function apply(ctx: AttentionHostContext): void {
 
   // 路由（含 SSE 事件流）：fiber dispose 自动注销。
   ctx.effect(() => {
-    const disposers = makeAttentionRoutes(service, attention, activity).map((route) => ctx.webServer.register(route))
+    const gate = makeGate(() => ctx.get?.<ConnectionFace>('connection'))
+  const disposers = buildAttentionRoutes(service, attention, activity, gate).map((route) => ctx.webServer.register(route))
     return () => {
       for (const dispose of disposers) dispose()
     }

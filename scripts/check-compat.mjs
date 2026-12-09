@@ -134,7 +134,12 @@ if (asJson) {
     console.log('  ' + mark + ' ' + r.id.padEnd(22) + r.what + (r.status === 'fail' ? '   ← 失效后果：' + r.risk : r.status === 'skip' ? '   （本次范围看不到，跳过）' : ''))
   }
   console.log('')
+  const okCount = results.filter((r) => r.status === 'ok').length
+  const verdict = failed.length > 0 ? '不成立' : skipped.length > 0 ? '范围不全' : '成立'
+  console.log('结果: ' + okCount + '/' + results.length + ' 通过，' + skipped.length + ' 跳过，' + failed.length + ' 失败 —— ' + verdict)
   if (failed.length > 0) console.log('有 ' + failed.length + ' 条不再成立 —— DSH 变了，需要跟版修复（见 README「兼容性」一节）。')
-  else console.log('看到的范围内全部成立' + (skipped.length > 0 ? '（另有 ' + skipped.length + ' 条因范围不可见被跳过）' : '') + '。')
+  else if (skipped.length > 0) console.log('跳过项表示本次扫描范围里没有对应包，**不等于通过**；要证伪请用 --from 指向完整安装目录。')
+  else console.log('看到的范围内全部成立。')
+  console.log('注意: 这 15 条只核「服务名 / 事件名 / 类名 / 座位名 / 路由前缀」这类字符串契约，不核行为。')
 }
 process.exit(failed.length === 0 ? 0 : 1)

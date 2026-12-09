@@ -15,6 +15,8 @@ export interface AttentionHostContext {
     };
     effect(fn: () => (() => void) | void, label?: string): () => void;
     on(event: string, listener: (...args: unknown[]) => void): () => void;
+    /** 可选服务取用（connection 等）；老宿主没有该方法时整段降级。 */
+    get?: <T>(name: string) => T | undefined;
     systemPrompt?: {
         section(opts: {
             name: string;

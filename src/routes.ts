@@ -14,6 +14,7 @@ import type { ActivitySource } from './activity.js'
 import type { AttentionSource } from './attention.js'
 import type { AttentionService } from './service.js'
 import { attentionDir, legacyTodoReminderDir } from './settings.js'
+import { refuseUntrusted, type Gate } from './guard.js'
 import type { AttentionSettings, BallSettings, PushMessage } from './types.js'
 
 /** webServer 路由描述（局部类型，避免 host 运行时依赖 @deepseek-ai/dsh-host-webserver）。 */
@@ -215,7 +216,13 @@ function openDirRoute(): WebRoute {
         mkdirSync(dir, { recursive: true })
         // 跨平台：Windows 用资源管理器，macOS 用 open，Linux 用 xdg-open。
         const opener = process.platform === 'win32' ? 'explorer.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open'
-        spawn(opener, [dir], { detached: true, stdio: 'ignore' }).unref()
+        const child = spawn(opener, [dir], { detached: true, stdio: 'ignore' })
+        // 必须挂 error 监听：spawn 失败会 emit 'error'，没人接就是未捕获异常，
+        // 直接把 host 进程带下去。
+        child.on('error', (error) => {
+          console.warn('[dsh-session-attention] 打开文件夹失败:', error.message)
+        })
+        child.unref()
         json(res, 200, { ok: true, dir })
       } catch (error) {
         json(res, 500, { ok: false, error: error instanceof Error ? error.message : String(error) })
@@ -224,7 +231,27 @@ function openDirRoute(): WebRoute {
   }
 }
 /** 构建完整路由族。 */
-export function makeAttentionRoutes(service: AttentionService, attention: AttentionSource, activity: ActivitySource): WebRoute[] {
+export function makeAttentionRoutes(service: AttentionService, attention: AttentionSource, activity: ActivitySource, gate?: Gate): WebRoute[] {
+  return buildAttentionRoutes(service, attention, activity, gate)
+}
+
+/**
+ * 宿主对 exact 路由不做 `/api` 闸门校验（命中即执行），所以插件自己补一道：
+ * 否则任何本机进程、以及经隧道暴露出去的公网请求都能读写设置与音效。
+ */
+export function buildAttentionRoutes(service: AttentionService, attention: AttentionSource, activity: ActivitySource, gate?: Gate): WebRoute[] {
+  const routes = makeAttentionRoutesCore(service, attention, activity)
+  if (gate === undefined) return routes
+  return routes.map((route) => ({
+    ...route,
+    handler: (req: IncomingMessage, res: ServerResponse): void | Promise<void> => {
+      if (refuseUntrusted(gate, req, res)) return
+      return route.handler(req, res)
+    },
+  }))
+}
+
+function makeAttentionRoutesCore(service: AttentionService, attention: AttentionSource, activity: ActivitySource): WebRoute[] {
   return [
     getRoute(`${ATTENTION_API_PREFIX}/state`, () => service.state()),
 
